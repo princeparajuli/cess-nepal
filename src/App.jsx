@@ -493,10 +493,10 @@ html{scroll-behavior:auto}
 // Leave a link empty ('') and its icon is hidden automatically.
 const SOCIAL = {
   email: 'cess@example.com',            // <- your email
-  facebook: '',                          // <- paste Facebook page link, e.g. https://www.facebook.com/yourpage
-  instagram: '',                         // <- paste Instagram link
+  facebook: 'https://www.facebook.com/cessnepalofficial',                          // <- paste Facebook page link, e.g. https://www.facebook.com/yourpage
+  instagram: 'https://www.instagram.com/cess_nepal/',                         // <- paste Instagram link
   linkedin: '',                          // <- paste LinkedIn link
-  youtube: '',                           // <- paste YouTube channel link
+  youtube: 'https://www.youtube.com/@CESS-Nepal',                           // <- paste YouTube channel link
 }
 
 // ===== CONTACT FORM: paste your Google Apps Script web-app URL between the quotes (setup steps are in Code.gs) =====
@@ -564,9 +564,9 @@ const AADHAR = {
 }
 const CAL = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('AADHAR 2083 (CESS Pulchowk)') + '&dates=' + AADHAR.calStart + '/' + AADHAR.calEnd + '&location=' + encodeURIComponent('Pulchowk Campus, Lalitpur') + '&details=' + encodeURIComponent(AADHAR.theme)
 const DAYS = [
-  ['16', 'Magh 2083', 'Saturday, 30 January 2027', 'Day 1', 'Programme details will be announced soon.'],
-  ['17', 'Magh 2083', 'Sunday, 31 January 2027', 'Day 2', 'Programme details will be announced soon.'],
-  ['18', 'Magh 2083', 'Monday, 1 February 2027', 'Day 3', 'Programme details will be announced soon.'],
+  ['16', 'Magh 2083', 'Saturday, 29 January 2027', 'Day 1', 'Programme details will be announced soon.'],
+  ['17', 'Magh 2083', 'Sunday, 30 January 2027', 'Day 2', 'Programme details will be announced soon.'],
+  ['18', 'Magh 2083', 'Monday, 31 January 2027', 'Day 3', 'Programme details will be announced soon.'],
 ]
 // Groups -> [name, role, img('imageN')]. Photos: put image1 ... image26 anywhere inside src/ (jpg/png/webp),
 // numbered in the same order as this list (left to right, top to bottom in the committee poster).
