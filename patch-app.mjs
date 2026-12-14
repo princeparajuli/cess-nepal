@@ -2,9 +2,14 @@
 // It makes a backup (App.backup.jsx), fixes the dates to Magh 15, 16, 17 and adds design + animation upgrades.
 import fs from 'node:fs'
 
-const FILE = fs.existsSync('src/App.jsx') ? 'src/App.jsx' : 'App.jsx'
+const FILE = ['src/App.jsx', 'App.jsx', 'src/app.jsx'].find(f => fs.existsSync(f))
+if (!FILE) { console.log('ERROR: App.jsx not found. Open the terminal in your project root (the folder that contains package.json and src) and run again.'); process.exit(1) }
+console.log('Patching:', FILE)
 let s = fs.readFileSync(FILE, 'utf8')
-fs.writeFileSync(FILE.replace('App.jsx', 'App.backup.jsx'), s)
+fs.writeFileSync(FILE.replace(/App\.jsx$/i, 'App.backup.jsx'), s)
+const crlf = s.includes('\r\n')
+s = s.replace(/\r\n/g, '\n')   // work with plain line endings
+const original = s
 
 let miss = 0
 const rep = (a, b) => {
@@ -120,5 +125,7 @@ const anchor = '  const move = e => {\n    const r = heroRef.current'
 if (!s.includes(anchor)) { console.log('JS anchor not found'); miss++ }
 else s = s.replace(anchor, hook + anchor)
 
-fs.writeFileSync(FILE, s)
+if (s === original) { console.log('NOTHING CHANGED. Send me the lines printed above.'); process.exit(1) }
+fs.writeFileSync(FILE, crlf ? s.replace(/\n/g, '\r\n') : s)
+console.log('Dates now in file:', (s.match(/Magh 15/g) || []).length, 'x "Magh 15" | leftover "Magh 16, 17 and 18":', (s.match(/Magh 16, 17 and 18/g) || []).length)
 console.log(miss ? `Done with ${miss} warning(s) above.` : 'All changes applied to ' + FILE + ' (backup saved as App.backup.jsx)')
