@@ -9,6 +9,7 @@ const CSS = `@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@
 --line:rgba(156,195,240,.24);--card:rgba(10,35,71,.74);
 --head:'Archivo','Helvetica Neue',Arial,sans-serif;--body:'Inter',system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0}
+img,svg,video{max-width:100%}
 ::selection{background:var(--hv);color:var(--ink)}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{font:400 1.0625rem/1.7 var(--body);color:var(--paper);background:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
@@ -69,8 +70,8 @@ background-size:48px 48px,48px 48px,240px 120px;animation:drift 90s linear infin
 background:radial-gradient(circle at 78% 92%,rgba(255,194,26,.26),transparent 42%),radial-gradient(circle at 10% 20%,rgba(53,209,192,.2),transparent 40%),radial-gradient(circle at 60% 0,rgba(139,147,255,.28),transparent 48%),linear-gradient(#0b2e5a,rgba(6,20,42,.2));cursor:crosshair}
 .g1,.g2{position:absolute;inset:-30px;pointer-events:none;transform:translate(calc(var(--px)*-14px),calc(var(--py)*-14px))}
 .g1{background:linear-gradient(rgba(156,195,240,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(156,195,240,.13) 1px,transparent 1px);background-size:48px 48px}
-.g2{background:linear-gradient(rgba(255,194,26,.75) 1px,transparent 1px),linear-gradient(90deg,rgba(255,194,26,.75) 1px,transparent 1px);background-size:48px 48px;
--webkit-mask:radial-gradient(circle 200px at var(--mx) var(--my),#000,transparent);mask:radial-gradient(circle 200px at var(--mx) var(--my),#000,transparent)}
+.g2{background:linear-gradient(rgba(255,194,26,.42) 1px,transparent 1px),linear-gradient(90deg,rgba(255,194,26,.42) 1px,transparent 1px);background-size:48px 48px;
+-webkit-mask:radial-gradient(circle 160px at var(--mx) var(--my),#000,transparent);mask:radial-gradient(circle 160px at var(--mx) var(--my),#000,transparent)}
 .hero .wrap{position:relative;z-index:3;pointer-events:none}
 .hero .wrap a{pointer-events:auto}
 .tag{font-weight:600;color:var(--sky);margin-bottom:1.1rem;padding-left:2.8rem;position:relative;letter-spacing:.04em;text-transform:uppercase;font-size:.9rem}
@@ -386,6 +387,40 @@ footer .row a{margin-left:1.2rem;text-decoration:none}footer .row a:hover{color:
 .top svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .top:hover{transform:translateY(-4px)}
 
+/* sponsor cards, gallery, lightbox, member check */
+.spc{flex:0 0 auto;width:200px;display:flex;flex-direction:column;text-decoration:none;color:inherit}
+.spc .lg{height:96px;background:#fff;display:grid;place-items:center;padding:.9rem 1rem;border-bottom:3px solid transparent;box-shadow:0 6px 16px rgba(0,0,0,.25);transition:transform .3s var(--ease),border-color .3s}
+.spc img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.spc b{display:block;margin-top:.7rem;color:#fff;font:700 .95rem var(--head);letter-spacing:-.01em}
+.spc small{color:var(--steel);font-size:.82rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.spc:hover .lg{transform:translateY(-4px);border-bottom-color:var(--hv)}
+.gal-bg{background:radial-gradient(circle at 10% 8%,rgba(255,122,89,.13),transparent 40%),radial-gradient(circle at 92% 82%,rgba(53,209,192,.15),transparent 45%),linear-gradient(rgba(6,20,42,.86),rgba(8,32,66,.88))}
+.glx{columns:3 250px;column-gap:1rem}
+.glx button{display:block;width:100%;margin:0 0 1rem;padding:0;border:2px solid var(--line);background:var(--deep);cursor:zoom-in;position:relative;overflow:hidden;break-inside:avoid;transition:border-color .3s,transform .3s var(--ease)}
+.glx button:hover{border-color:var(--hv);transform:translateY(-3px)}
+.glx img{display:block;width:100%;height:auto;min-height:120px;transition:transform .6s var(--ease)}
+.glx button:hover img{transform:scale(1.05)}
+.glx span{position:absolute;left:0;right:0;bottom:0;padding:1.6rem .9rem .7rem;text-align:left;color:#fff;font-weight:600;font-size:.9rem;background:linear-gradient(transparent,rgba(6,20,42,.9))}
+.gmore{text-align:center;margin-top:1rem}
+.lb{position:fixed;inset:0;z-index:90;background:rgba(3,10,22,.94);display:grid;place-items:center;padding:3.5rem 1rem 4.5rem}
+.lb img{max-width:min(94vw,1200px);max-height:76vh;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lb p{position:absolute;bottom:1.2rem;left:0;right:0;text-align:center;color:#dbe7f6;padding:0 4rem}
+.lb button{position:absolute;background:var(--hv);color:var(--ink);border:0;width:46px;height:46px;font:800 1.5rem/1 var(--head);cursor:pointer}
+.lb .x{top:1rem;right:1rem}.lb .pv{left:1rem;top:50%;margin-top:-23px}.lb .nx{right:1rem;top:50%;margin-top:-23px}
+.member{padding-block:3.2rem;background:linear-gradient(90deg,rgba(139,147,255,.13),rgba(53,209,192,.1));border-bottom:1px solid var(--line)}
+.mc{display:grid;grid-template-columns:1fr 1.1fr;gap:2.5rem;align-items:center}
+.mc h2{font-size:clamp(1.5rem,3vw,2rem);color:#fff;margin-bottom:.3rem}
+.mc p{color:var(--steel)}
+.mform{display:flex;gap:.6rem;flex-wrap:wrap}
+.mform input{flex:1 1 220px;min-width:0;font:inherit;color:#fff;background:rgba(6,20,42,.7);border:2px solid var(--line);padding:.8rem 1rem;border-radius:0}
+.mform input:focus{outline:0;border-color:var(--hv)}
+.mres{margin-top:1rem;display:grid;gap:.6rem}
+.mhit{display:flex;gap:.9rem;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid #5ee0a0;padding:.8rem 1rem}
+.mhit i{display:grid;place-items:center;width:28px;height:28px;flex:none;background:#5ee0a0;color:var(--ink);font-style:normal;font-weight:800}
+.mhit b{display:block;color:#fff}.mhit span{color:var(--steel);font-size:.9rem}
+.mhit.no{border-left-color:var(--coral)}.mhit.no i{background:var(--coral)}
+.mlink{display:inline-block;margin-top:1rem;color:var(--hv);font-weight:600;text-decoration:none;border-bottom:2px solid transparent}
+.mlink:hover{border-color:var(--hv)}
 @media(max-width:900px){
 .ad-top{grid-template-columns:1fr;gap:2.5rem}
 .ad-poster{max-width:30rem}
@@ -415,6 +450,35 @@ footer .row a{margin-left:1.2rem;text-decoration:none}footer .row a:hover{color:
 .ab-more{grid-template-columns:1fr;gap:2rem}
 .hero{padding-top:5.5rem}
 }
+/* laptops with short screens: keep the headline clear of the scene */
+@media(min-width:901px) and (max-height:820px){
+.hero{padding-top:6.4rem}
+.hero h1{font-size:clamp(2.3rem,4.4vw,3.7rem)}
+.lead{margin:.9rem 0 1.2rem;font-size:1rem}
+.evt{margin-bottom:.8rem}.tag{margin-bottom:.7rem}
+.scene{width:min(54%,calc(44vh*2.4))}
+}
+/* phones */
+@media(max-width:900px){.mc{grid-template-columns:1fr;gap:1.2rem}}
+@media(max-width:560px){
+.sec{padding-block:3.4rem}
+.title{margin-bottom:1.5rem}
+.ad-title{font-size:clamp(2.5rem,13vw,3.6rem)}
+.ad-panel{padding:1.3rem}
+.facts li{flex-direction:column;gap:.1rem}
+.facts b{flex:none}
+.team{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.card b{font-size:1rem}.card span{font-size:.85rem}
+.acts .btn,.acts .ghost{flex:1 1 100%;text-align:center}
+.evt{font-size:.82rem}
+.glx{columns:2 140px;column-gap:.7rem}
+.glx button{margin-bottom:.7rem}
+.spc{width:170px}
+.lb p{padding:0 1rem;bottom:.8rem;font-size:.9rem}
+.lb .pv{left:.4rem}.lb .nx{right:.4rem}
+.band span{font-size:1rem}
+.word{font-size:clamp(4rem,26vw,8rem)}
+}
 @media(prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}
 *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
@@ -437,7 +501,10 @@ const SOCIAL = {
 
 // ===== CONTACT FORM: paste your Google Apps Script web-app URL between the quotes (setup steps are in Code.gs) =====
 // Looks like https://script.google.com/macros/s/AKfycb.../exec
-const CONTACT_ENDPOINT = '' || import.meta.env?.VITE_FORM_URL || ''
+const CONTACT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyOhOgz2oE7K8N2tnkJpGbGuf6S-n3irRwYujgPBeO6J0TtJJPB0JDKtPTRwH26U2ma/exec' || import.meta.env?.VITE_FORM_URL || ''
+
+// ===== MEMBER LIST (optional): paste the VIEW-ONLY Google Sheet link of your member list =====
+const MEMBERS_SHEET_URL = ''
 
 const ABOUT = [
   'The Civil Engineering Students’ Society (CESS), Pulchowk Campus, is a non-profit, non-political, student-led organization committed to promoting excellence in civil engineering education, encouraging innovation, and fostering the holistic professional and personal development of civil engineering students. Established as a platform for student engagement, collaboration, and knowledge sharing, CESS strives to create an environment where aspiring engineers can explore their potential, strengthen their technical capabilities, and develop the skills and mindset required to contribute meaningfully to the engineering profession and society.',
@@ -994,11 +1061,35 @@ function Skyline() {
   )
 }
 
+/* Sponsors and gallery come live from Google Drive folders through the Apps Script link (see Code.gs) */
+function useFeed(action) {
+  const read = () => { try { const c = JSON.parse(sessionStorage.getItem('cess_' + action) || 'null'); return c && Date.now() - c.t < 3e5 ? c.items : null } catch { return null } }
+  const [data, setData] = useState(read)
+  useEffect(() => {
+    if (!CONTACT_ENDPOINT || data) return
+    let off = false
+    fetch(`${CONTACT_ENDPOINT}?action=${action}`).then(r => r.json()).then(d => {
+      if (off || !d || !d.ok) return
+      setData(d.items || [])
+      try { sessionStorage.setItem('cess_' + action, JSON.stringify({ t: Date.now(), items: d.items || [] })) } catch { /* ignore */ }
+    }).catch(() => {})
+    return () => { off = true }
+  }, [action]) // eslint-disable-line react-hooks/exhaustive-deps
+  return [data]
+}
+
 function Sponsors() {
-  const list = SPONSORS.filter(([, src]) => src)
+  const [feed] = useFeed('sponsors')
+  const fixed = SPONSORS.filter(([, src]) => src).map(([name, img]) => ({ name, img, text: '', link: '' }))
+  const list = feed && feed.length ? feed : fixed
   const run = list.length >= 4
   const base = run ? Array.from({ length: Math.ceil(8 / list.length) }, () => list).flat() : list
-  const tile = ([n, src], i) => <div className="spt" key={n + i}><img src={src} alt={n} loading="lazy" decoding="async" /></div>
+  const tile = (x, i) => {
+    const inner = <><div className="lg"><img src={x.img} alt={x.name} loading="lazy" decoding="async" /></div><b>{x.name}</b>{x.text && <small>{x.text}</small>}</>
+    return x.link
+      ? <a className="spc" key={x.name + i} href={x.link} target="_blank" rel="noopener noreferrer">{inner}</a>
+      : <div className="spc" key={x.name + i}>{inner}</div>
+  }
   return (
     <section id="sponsors" className="sponsors">
       <div className="wrap"><Pour className="sp-head"><h2>Our sponsors</h2><p>Proudly supported by organizations that believe in young engineers.</p></Pour></div>
@@ -1012,10 +1103,93 @@ function Sponsors() {
   )
 }
 
+function GallerySection({ items }) {
+  const [open, setOpen] = useState(-1), [all, setAll] = useState(false)
+  const shown = all ? items : items.slice(0, 9)
+  useEffect(() => {
+    if (open < 0) return
+    const k = e => {
+      if (e.key === 'Escape') setOpen(-1)
+      if (e.key === 'ArrowRight') setOpen(i => (i + 1) % items.length)
+      if (e.key === 'ArrowLeft') setOpen(i => (i - 1 + items.length) % items.length)
+    }
+    addEventListener('keydown', k); document.body.style.overflow = 'hidden'
+    return () => { removeEventListener('keydown', k); document.body.style.overflow = '' }
+  }, [open, items.length])
+  const cur = items[open]
+  return (
+    <section id="gallery" className="gal-bg">
+      <div className="wrap sec">
+        <Title>Event gallery</Title>
+        <p className="sub">Moments from our events, workshops and site visits.</p>
+        <div className="glx">
+          {shown.map((p, i) => (
+            <button key={p.img + i} type="button" onClick={() => setOpen(i)} aria-label={'Open photo' + (p.name ? ': ' + p.name : '')}>
+              <img src={p.img} alt={p.name || 'CESS event photo'} loading="lazy" decoding="async" />
+              {p.name && <span>{p.name}</span>}
+            </button>
+          ))}
+        </div>
+        {items.length > 9 && !all && <div className="gmore"><button type="button" className="ghost" onClick={() => setAll(true)}>Show all {items.length} photos</button></div>}
+      </div>
+      {cur && (
+        <div className="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" onClick={() => setOpen(-1)}>
+          <img src={cur.full || cur.img} alt={cur.name || 'CESS event photo'} onClick={e => e.stopPropagation()} />
+          {(cur.name || cur.text) && <p>{cur.name}{cur.name && cur.text ? ' · ' : ''}{cur.text}</p>}
+          <button type="button" className="x" aria-label="Close" onClick={() => setOpen(-1)}>×</button>
+          {items.length > 1 && <>
+            <button type="button" className="pv" aria-label="Previous photo" onClick={e => { e.stopPropagation(); setOpen((open - 1 + items.length) % items.length) }}>‹</button>
+            <button type="button" className="nx" aria-label="Next photo" onClick={e => { e.stopPropagation(); setOpen((open + 1) % items.length) }}>›</button>
+          </>}
+        </div>
+      )}
+    </section>
+  )
+}
+
+function MemberCheck() {
+  const [q, setQ] = useState(''), [st, setSt] = useState({ s: 'idle' })
+  if (!CONTACT_ENDPOINT && !MEMBERS_SHEET_URL) return null
+  async function go(e) {
+    e.preventDefault()
+    const v = q.trim()
+    if (v.length < 3) { setSt({ s: 'err', msg: 'Type at least 3 letters of your name, or your member ID.' }); return }
+    setSt({ s: 'load' })
+    try {
+      const r = await fetch(`${CONTACT_ENDPOINT}?action=member&q=${encodeURIComponent(v)}`)
+      const d = await r.json()
+      if (!d || !d.ok) throw new Error((d && d.error) || 'fail')
+      setSt({ s: 'done', found: d.found || [] })
+    } catch (err) { setSt({ s: 'err', msg: 'Could not check right now. Please try again in a moment.' }) }
+  }
+  return (
+    <section id="member" className="member">
+      <div className="wrap mc">
+        <div><h2>Are you a CESS member?</h2><p>Type your name or member ID to check the member list.</p></div>
+        <div>
+          {CONTACT_ENDPOINT && (
+            <form className="mform" onSubmit={go}>
+              <input value={q} onChange={e => setQ(e.target.value)} maxLength="60" placeholder="Your name or member ID" aria-label="Your name or member ID" />
+              <button className="btn" disabled={st.s === 'load'}><span>{st.s === 'load' ? 'Checking…' : 'Check'}</span></button>
+            </form>
+          )}
+          {st.s === 'err' && <p className="status err" role="status">{st.msg}</p>}
+          {st.s === 'done' && (st.found.length
+            ? <div className="mres">{st.found.map((m, i) => <div className="mhit" key={i}><i aria-hidden="true">✓</i><div><b>{m.name}</b><span>{[m.role, m.batch, m.status].filter(Boolean).join(' · ') || 'CESS member'}</span></div></div>)}</div>
+            : <div className="mres"><div className="mhit no"><i aria-hidden="true">!</i><div><b>No member found</b><span>Check the spelling, or contact us if you think this is a mistake.</span></div></div></div>)}
+          {MEMBERS_SHEET_URL && <a className="mlink" href={MEMBERS_SHEET_URL} target="_blank" rel="noopener noreferrer">Open the full member list (view only) ↗</a>}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function App() {
   const [sp, setSp] = useState(0), [solid, setSolid] = useState(false), [open, setOpen] = useState(false), [active, setActive] = useState('')
   const [ripples, setRipples] = useState([])
   const heroRef = useRef(null)
+  const [gal] = useFeed('gallery')
+  const links = gal && gal.length ? ['AADHAR', 'About', 'Activities', 'Gallery', 'Team'] : LINKS
   useEffect(() => {
     document.title = 'CESS Nepal | Civil Engineering Students’ Society, Pulchowk Campus'
     document.documentElement.lang = 'en'
@@ -1030,7 +1204,7 @@ export default function App() {
   useEffect(() => {
     const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && setActive(e.target.id)), { rootMargin: '-45% 0px -50% 0px' })
     document.querySelectorAll('main section[id]').forEach(s => io.observe(s)); return () => io.disconnect()
-  }, [])
+  }, [gal && gal.length])
   const move = e => {
     const r = heroRef.current.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, s = heroRef.current.style
     s.setProperty('--mx', x + 'px'); s.setProperty('--my', y + 'px')
@@ -1051,7 +1225,7 @@ export default function App() {
       <Brand />
       <button className="burger" aria-expanded={open} aria-controls="menu" aria-label="Menu" onClick={() => setOpen(!open)}><i /><i /></button>
       <nav id="menu" className={open ? 'open' : ''} onClick={() => setOpen(false)}>
-        {LINKS.map(x => <a key={x} href={'#' + x.toLowerCase()} className={(active === x.toLowerCase() ? 'cur ' : '') + (x === 'AADHAR' ? 'hot' : '')}>{x === 'AADHAR' ? 'AADHAR 2083' : x}</a>)}
+        {links.map(x => <a key={x} href={'#' + x.toLowerCase()} className={(active === x.toLowerCase() ? 'cur ' : '') + (x === 'AADHAR' ? 'hot' : '')}>{x === 'AADHAR' ? 'AADHAR 2083' : x}</a>)}
         <a className="cta" href="#contact"><span>Contact</span></a>
       </nav>
     </header>
@@ -1071,8 +1245,7 @@ export default function App() {
         </div></div>
         <Scene />
         {ripples.map(r => <div key={r.id} className="rip" data-l={r.l} style={{ left: r.x, top: r.y }}><i /><i /></div>)}
-        <span className="hint">Move your cursor over the grid<br />Click to drop a survey marker</span>
-      </section>
+              </section>
       <div className="band" aria-hidden="true"><div>{[...TOPICS, ...TOPICS, ...TOPICS, ...TOPICS].map((t, i) => <span key={i}>{t}</span>)}</div></div>
       <section className="wrap stats">{STATS.map(([k, v]) => <div key={k}><Counter to={v} /><span>{k}</span></div>)}</section>
 
@@ -1163,6 +1336,8 @@ export default function App() {
         </div>
       </section>
 
+      {gal && gal.length > 0 && <GallerySection items={gal} />}
+
       <section id="team" className="team-bg">
         <div className="wrap sec">
           <Floaters n={6} />
@@ -1187,6 +1362,8 @@ export default function App() {
       </section>
 
       <Sponsors />
+
+      <MemberCheck />
 
       <section id="contact" className="ct-bg">
         <div className="wrap sec two">
