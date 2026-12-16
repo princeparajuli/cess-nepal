@@ -18,3 +18,17 @@
 .edb .acts{display:flex;gap:.6rem;flex-wrap:wrap}.edb .btn,.edb .ghost{padding:.6rem 1rem;font-size:.9rem}
 .artf .sub2{color:#a9bbd0;margin-top:-.4rem}.two2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 @media(max-width:640px){.two2{grid-template-columns:1fr}}
+
+/* ===== sponsor tiles: logo always fits its box, text always wraps (no overlap) ===== */
+.sponsors .sp-row{align-items:flex-start}
+.sponsors .spc{width:200px;min-width:0}
+.sponsors .spc .lg{position:relative;overflow:hidden;display:block;height:96px;padding:0}
+.sponsors .spc .lg img{position:absolute;left:1rem;top:.9rem;width:calc(100% - 2rem);height:calc(100% - 1.8rem);max-width:none;max-height:none;object-fit:contain}
+.sponsors .spc .lg .lgfb{position:absolute;inset:.5rem;display:grid;place-items:center;overflow:hidden;overflow-wrap:anywhere}
+.sponsors .spc b,.sponsors .spc .scat,.sponsors .spc small{display:block;max-width:100%;text-align:left;overflow-wrap:anywhere;word-break:normal;hyphens:auto}
+.sponsors .spc b{margin-top:.7rem;line-height:1.25}
+.sponsors .spc .scat{margin-top:.25rem;line-height:1.3}
+.sponsors .spc small{margin-top:.25rem;line-height:1.45;display:block;-webkit-line-clamp:unset;overflow:visible}
+/* gallery + magazine text never spills out of its card */
+.evi b,.evi i,.evi small,.edb h3,.edb p{overflow-wrap:anywhere}
+.evi b{line-height:1.25}

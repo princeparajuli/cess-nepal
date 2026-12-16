@@ -1,5 +1,5 @@
 // Supabase Edge Function: verify-member
-// Looks up ONE roll number (e.g. 081BCE117) in the private Google Sheet and returns only the matching rows.
+// Looks up ONE roll number (e.g. 081BCE117) in the private Google Sheet and returns ONLY name + roll (no phone, no other columns).
 // The sheet is read with a service account; credentials live in Supabase secrets, never in the website.
 //
 // Secrets required:  GOOGLE_SERVICE_ACCOUNT_JSON  (full JSON key)   MEMBERS_SHEET_ID  (id from the sheet URL)
@@ -14,7 +14,8 @@ const CORS = {
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } })
 
-const norm = (v: unknown) => String(v ?? '').toUpperCase().replace(/\s+/g, '')
+// keep only letters and digits, so "081 bce-117" and "081/BCE/117" all become 081BCE117
+const norm = (v: unknown) => String(v ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
 const ROLL_RE = /^\d{3}[A-Z]{3}\d{3}$/
 
 /* ---- tiny per-instance rate limit (best effort) ---- */
@@ -55,7 +56,8 @@ async function accessToken(): Promise<string> {
 }
 
 /* ---- read every tab (batches 079-083), cache 60 s in memory only ---- */
-type Row = { name: string; roll: string; phone: string }
+type Row = { name: string; roll: string }
+const LOOKS_LIKE_ROLL = /^\d{2,3}[A-Z]{3}\d{2,3}$/
 let sheetCache: { rows: Row[]; exp: number } | null = null
 async function loadRows(): Promise<Row[]> {
   if (sheetCache && sheetCache.exp > Date.now()) return sheetCache.rows
@@ -67,24 +69,28 @@ async function loadRows(): Promise<Row[]> {
   const q = titles.map(t => 'ranges=' + encodeURIComponent(`'${t.replace(/'/g, "''")}'`)).join('&')
   const vals = await (await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values:batchGet?${q}&majorDimension=ROWS`, { headers: auth })).json()
   const rows: Row[] = []
+  // EVERY tab is read (083, 082, 081, 080, 079 ...). Columns are found from the DATA, not only the header text.
   for (const vr of vals.valueRanges || []) {
     const data: string[][] = vr.values || []
-    // find the header row (first 15 rows) that has a "roll" column
-    let h = -1, ri = -1
-    for (let i = 0; i < Math.min(15, data.length) && h < 0; i++) {
-      const j = data[i].findIndex(c => /roll/i.test(String(c)))
-      if (j >= 0) { h = i; ri = j }
+    if (!data.length) continue
+    const width = Math.max(...data.map(r => r.length))
+    // roll column = the column where most cells look like a roll number
+    let ri = -1, best = 0
+    for (let c = 0; c < width; c++) {
+      const n = data.reduce((k, r) => k + (LOOKS_LIKE_ROLL.test(norm(r[c])) ? 1 : 0), 0)
+      if (n > best) { best = n; ri = c }
     }
-    if (h < 0) continue
-    const head = data[h].map(c => String(c))
-    const ni = head.findIndex(c => /name/i.test(c))
-    const pi = head.findIndex((c, j) => j !== ri && /phone|mobile|contact|cell/i.test(c))
-    for (const r of data.slice(h + 1)) {
-      const roll = norm(r[ri]); if (!roll) continue
-      rows.push({ roll, name: String(r[ni] ?? '').trim(), phone: pi >= 0 ? String(r[pi] ?? '').trim() : '' })
+    if (ri < 0) continue
+    // name column = header containing "name" (not mail/campus/file); else the column just left, then right, of the roll
+    const hdr = data.slice(0, 15).find(r => r.some(c => /name/i.test(String(c)))) || []
+    let ni = hdr.findIndex(c => /name/i.test(String(c)) && !/mail|campus|file|user/i.test(String(c)))
+    if (ni < 0) ni = ri > 0 ? ri - 1 : ri + 1
+    for (const r of data) {
+      const roll = norm(r[ri]); if (!LOOKS_LIKE_ROLL.test(roll)) continue
+      rows.push({ roll, name: String(r[ni] ?? '').trim() })
     }
   }
-  if (!rows.length) throw new Error('no roll column found')
+  if (!rows.length) throw new Error('no roll numbers found in any tab')
   sheetCache = { rows, exp: Date.now() + 60_000 }
   return rows
 }
@@ -98,7 +104,7 @@ Deno.serve(async req => {
   try { roll = norm((await req.json()).roll) } catch { /* fallthrough */ }
   if (!ROLL_RE.test(roll)) return json({ ok: false, error: 'invalid' }, 400)
   try {
-    const found = (await loadRows()).filter(r => r.roll === roll).map(r => ({ name: r.name, roll: r.roll, phone: r.phone }))
+    const found = (await loadRows()).filter(r => r.roll === roll).map(r => ({ name: r.name, roll: r.roll }))
     return json({ ok: true, found: found.slice(0, 3) })   // only the requested roll, never the sheet
   } catch (e) {
     console.error('verify-member', e instanceof Error ? e.message : e)
