@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import './extra.css'
+import { SB_ON, CATEGORIES, useSponsors, useGallery, useEditions, submitArticle, normRoll, ROLL_RE, verifyMember } from './lib/supabase.js'
+
+// BRIDGE magazine + article submission: code is in place but there is no admin screen for it yet, so it stays hidden.
+const BRIDGE_READY = false
+const Admin = lazy(() => import('./Admin.jsx'))
 
 /* ---------- decorative truss pattern used by the fixed page backdrop ---------- */
 const TRUSS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" fill="none" stroke="#9cc3f0" stroke-opacity=".13" stroke-width="1.5"><path d="M0 119.5H240M0 .5H240M0 120L60 0L120 120L180 0L240 120"/><circle cx="60" cy="0" r="3"/><circle cx="120" cy="120" r="3"/><circle cx="180" cy="0" r="3"/></svg>`
@@ -571,8 +577,6 @@ const SOCIAL = {
 // Looks like https://script.google.com/macros/s/AKfycb.../exec
 const CONTACT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyOhOgz2oE7K8N2tnkJpGbGuf6S-n3irRwYujgPBeO6J0TtJJPB0JDKtPTRwH26U2ma/exec' || import.meta.env?.VITE_FORM_URL || ''
 
-// ===== MEMBER LIST (optional): paste the VIEW-ONLY Google Sheet link of your member list =====
-const MEMBERS_SHEET_URL = ''
 
 const ABOUT = [
   'The Civil Engineering Students’ Society (CESS), Pulchowk Campus, is a non-profit, non-political, student-led organization committed to promoting excellence in civil engineering education, encouraging innovation, and fostering the holistic professional and personal development of civil engineering students. Established as a platform for student engagement, collaboration, and knowledge sharing, CESS strives to create an environment where aspiring engineers can explore their potential, strengthen their technical capabilities, and develop the skills and mindset required to contribute meaningfully to the engineering profession and society.',
@@ -682,7 +686,6 @@ const SPONSORS = [
 ]
 const STATS = [['Members', 150], ['Events held', 25], ['Partner colleges', 12]]
 const TOPICS = ['Structures', 'Geotechnical', 'Hydraulics', 'Transportation', 'Surveying', 'Construction', 'Environmental', 'Disaster resilience']
-const LINKS = ['AADHAR', 'About', 'Activities', 'Team']
 
 /* ---------- hooks / small helpers ---------- */
 function useInView(t = 0) {
@@ -1129,31 +1132,20 @@ function Skyline() {
   )
 }
 
-/* Sponsors and gallery come live from Google Drive folders through the Apps Script link (see Code.gs) */
-function useFeed(action) {
-  const read = () => { try { const c = JSON.parse(sessionStorage.getItem('cess_' + action) || 'null'); return c && Date.now() - c.t < 3e5 ? c.items : null } catch { return null } }
-  const [data, setData] = useState(read)
-  useEffect(() => {
-    if (!CONTACT_ENDPOINT || data) return
-    let off = false
-    fetch(`${CONTACT_ENDPOINT}?action=${action}`).then(r => r.json()).then(d => {
-      if (off || !d || !d.ok) return
-      setData(d.items || [])
-      try { sessionStorage.setItem('cess_' + action, JSON.stringify({ t: Date.now(), items: d.items || [] })) } catch { /* ignore */ }
-    }).catch(() => {})
-    return () => { off = true }
-  }, [action]) // eslint-disable-line react-hooks/exhaustive-deps
-  return [data]
+/* Sponsors, gallery, magazine and member check are live data from Supabase (managed at /admin) */
+function Logo({ x }) {
+  const [bad, setBad] = useState(!x.img)
+  return bad ? <span className="lgfb">{x.name}</span> : <img src={x.img} alt={x.name} loading="lazy" decoding="async" onError={() => setBad(true)} />
 }
 
 function Sponsors() {
-  const [feed] = useFeed('sponsors')
-  const fixed = SPONSORS.filter(([, src]) => src).map(([name, img]) => ({ name, img, text: '', link: '' }))
-  const list = feed && feed.length ? feed : fixed
+  const [feed, failed] = useSponsors()
+  const fixed = SPONSORS.filter(([, src]) => src).map(([name, img]) => ({ name, img, cat: '', text: '', link: '' }))
+  const list = SB_ON && !failed ? (feed || []) : fixed
   const run = list.length >= 4
   const base = run ? Array.from({ length: Math.ceil(8 / list.length) }, () => list).flat() : list
   const tile = (x, i) => {
-    const inner = <><div className="lg"><img src={x.img} alt={x.name} loading="lazy" decoding="async" /></div><b>{x.name}</b>{x.text && <small>{x.text}</small>}</>
+    const inner = <><div className="lg"><Logo x={x} /></div><b>{x.name}</b>{x.cat && <em className="scat">{x.cat}</em>}{x.text && <small>{x.text}</small>}</>
     return x.link
       ? <a className="spc" key={x.name + i} href={x.link} target="_blank" rel="noopener noreferrer">{inner}</a>
       : <div className="spc" key={x.name + i}>{inner}</div>
@@ -1171,43 +1163,52 @@ function Sponsors() {
   )
 }
 
-function GallerySection({ items }) {
-  const [open, setOpen] = useState(-1), [all, setAll] = useState(false)
-  const shown = all ? items : items.slice(0, 9)
+const fmtDate = d => { try { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) } catch { return '' } }
+
+function GallerySection({ events }) {
+  const [cat, setCat] = useState('All'), [open, setOpen] = useState(null) // open = { e, i }
+  const cats = CATEGORIES.filter(c => events.some(e => e.cat === c))
+  const shown = cat === 'All' ? events : events.filter(e => e.cat === cat)
+  const n = open ? open.e.photos.length : 0
   useEffect(() => {
-    if (open < 0) return
+    if (!open) return
     const k = e => {
-      if (e.key === 'Escape') setOpen(-1)
-      if (e.key === 'ArrowRight') setOpen(i => (i + 1) % items.length)
-      if (e.key === 'ArrowLeft') setOpen(i => (i - 1 + items.length) % items.length)
+      if (e.key === 'Escape') setOpen(null)
+      if (e.key === 'ArrowRight') setOpen(o => ({ ...o, i: (o.i + 1) % o.e.photos.length }))
+      if (e.key === 'ArrowLeft') setOpen(o => ({ ...o, i: (o.i - 1 + o.e.photos.length) % o.e.photos.length }))
     }
     addEventListener('keydown', k); document.body.style.overflow = 'hidden'
     return () => { removeEventListener('keydown', k); document.body.style.overflow = '' }
-  }, [open, items.length])
-  const cur = items[open]
+  }, [!!open]) // eslint-disable-line react-hooks/exhaustive-deps
+  const cur = open && open.e.photos[open.i]
+  const step = d => e => { e.stopPropagation(); setOpen({ ...open, i: (open.i + d + n) % n }) }
   return (
     <section id="gallery" className="gal-bg">
       <div className="wrap sec">
         <Title>Event gallery</Title>
         <p className="sub">Moments from our events, workshops and site visits.</p>
-        <div className="glx">
-          {shown.map((p, i) => (
-            <button key={p.img + i} type="button" onClick={() => setOpen(i)} aria-label={'Open photo' + (p.name ? ': ' + p.name : '')}>
-              <img src={p.img} alt={p.name || 'CESS event photo'} loading="lazy" decoding="async" />
-              {p.name && <span>{p.name}</span>}
+        {cats.length > 1 && (
+          <div className="gcats" role="tablist" aria-label="Gallery categories">
+            {['All', ...cats].map(c => <button key={c} type="button" role="tab" aria-selected={cat === c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>{c}</button>)}
+          </div>
+        )}
+        <div className="evg">
+          {shown.map(e => (
+            <button key={e.id} type="button" className="evc" onClick={() => setOpen({ e, i: 0 })} aria-label={`Open ${e.title}`}>
+              <img src={e.photos[0].img} alt={e.title} loading="lazy" decoding="async" />
+              <span className="evi"><i>{e.cat}{e.date ? ' · ' + fmtDate(e.date) : ''}</i><b>{e.title}</b><small>{e.photos.length} photo{e.photos.length > 1 ? 's' : ''}</small></span>
             </button>
           ))}
         </div>
-        {items.length > 9 && !all && <div className="gmore"><button type="button" className="ghost" onClick={() => setAll(true)}>Show all {items.length} photos</button></div>}
       </div>
       {cur && (
-        <div className="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" onClick={() => setOpen(-1)}>
-          <img src={cur.full || cur.img} alt={cur.name || 'CESS event photo'} onClick={e => e.stopPropagation()} />
-          {(cur.name || cur.text) && <p>{cur.name}{cur.name && cur.text ? ' · ' : ''}{cur.text}</p>}
-          <button type="button" className="x" aria-label="Close" onClick={() => setOpen(-1)}>×</button>
-          {items.length > 1 && <>
-            <button type="button" className="pv" aria-label="Previous photo" onClick={e => { e.stopPropagation(); setOpen((open - 1 + items.length) % items.length) }}>‹</button>
-            <button type="button" className="nx" aria-label="Next photo" onClick={e => { e.stopPropagation(); setOpen((open + 1) % items.length) }}>›</button>
+        <div className="lb" role="dialog" aria-modal="true" aria-label={open.e.title} onClick={() => setOpen(null)}>
+          <img src={cur.img} alt={cur.cap || open.e.title} onClick={e => e.stopPropagation()} />
+          <p onClick={e => e.stopPropagation()}><strong>{open.e.title}</strong>{open.e.date ? ' · ' + fmtDate(open.e.date) : ''}{cur.cap ? ' — ' + cur.cap : ''}{open.e.text && <small>{open.e.text}</small>}</p>
+          <button type="button" className="x" aria-label="Close" onClick={() => setOpen(null)}>×</button>
+          {n > 1 && <>
+            <button type="button" className="pv" aria-label="Previous photo" onClick={step(-1)}>‹</button>
+            <button type="button" className="nx" aria-label="Next photo" onClick={step(1)}>›</button>
           </>}
         </div>
       )}
@@ -1215,55 +1216,116 @@ function GallerySection({ items }) {
   )
 }
 
-function MemberCheck() {
-  const [q, setQ] = useState(''), [st, setSt] = useState({ s: 'idle' })
-  if (!CONTACT_ENDPOINT && !MEMBERS_SHEET_URL) return null
+function SubmitArticle() {
+  const empty = { name: '', email: '', phone: '', affiliation: '', title: '', abstract: '', website: '' }
+  const [f, setF] = useState(empty), [file, setFile] = useState(null), [st, setSt] = useState({ s: 'idle', msg: '' })
+  const on = k => e => setF({ ...f, [k]: e.target.value })
   async function go(e) {
     e.preventDefault()
-    const v = q.trim()
-    if (v.length < 3) { setSt({ s: 'err', msg: 'Type at least 3 letters of your name, or your member ID.' }); return }
-    setSt({ s: 'load' })
+    if (f.website) { setSt({ s: 'ok', msg: 'Thank you! Your article has been received.' }); return } // honeypot
+    if (!file) { setSt({ s: 'err', msg: 'Please attach your article (PDF or DOCX).' }); return }
+    let last = 0; try { last = +localStorage.getItem('cess_last_article') || 0 } catch { /* ignore */ }
+    if (Date.now() - last < 30000) { setSt({ s: 'err', msg: 'Please wait a few seconds before submitting again.' }); return }
+    setSt({ s: 'sending', msg: '' })
     try {
-      const r = await fetch(`${CONTACT_ENDPOINT}?action=member&q=${encodeURIComponent(v)}`)
-      const d = await r.json()
-      if (!d || !d.ok) throw new Error((d && d.error) || 'fail')
-      setSt({ s: 'done', found: d.found || [] })
-    } catch (err) { setSt({ s: 'err', msg: 'Could not check right now. Please try again in a moment.' }) }
+      await submitArticle(f, file)
+      try { localStorage.setItem('cess_last_article', String(Date.now())) } catch { /* ignore */ }
+      setSt({ s: 'ok', msg: 'Thank you! Your article has been received. Our editorial team will review it and contact you by email.' })
+      setF(empty); setFile(null); e.target.reset()
+    } catch (err) { setSt({ s: 'err', msg: err.message || 'Could not submit. Please try again.' }) }
+  }
+  return (
+    <form className="form artf" onSubmit={go}>
+      <h3>Submit an article</h3>
+      <p className="sub2">Submissions are private and seen only by the BRIDGE editorial team until officially published.</p>
+      <div className="two2">
+        <label>Author name<input value={f.name} onChange={on('name')} required maxLength="120" autoComplete="name" /></label>
+        <label>Email<input type="email" value={f.email} onChange={on('email')} required maxLength="160" autoComplete="email" /></label>
+        <label>Phone (optional)<input type="tel" value={f.phone} onChange={on('phone')} maxLength="30" autoComplete="tel" /></label>
+        <label>Batch / affiliation<input value={f.affiliation} onChange={on('affiliation')} maxLength="160" placeholder="e.g. 081 BCE, IOE Pulchowk" /></label>
+      </div>
+      <label>Article title<input value={f.title} onChange={on('title')} required maxLength="200" /></label>
+      <label>Abstract<textarea rows="5" value={f.abstract} onChange={on('abstract')} required maxLength="4000" /></label>
+      <label>Article file (PDF or DOCX, max 10 MB)<input type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={e => setFile(e.target.files[0] || null)} required /></label>
+      <input className="hp" tabIndex="-1" autoComplete="off" aria-hidden="true" value={f.website} onChange={on('website')} name="website" />
+      <button className="btn" disabled={st.s === 'sending'}><span>{st.s === 'sending' ? 'Uploading…' : 'Submit article'}</span></button>
+      <p className={'status ' + st.s} role="status">{st.msg}</p>
+    </form>
+  )
+}
+
+function Bridge() {
+  const [eds] = useEditions()
+  return (
+    <section id="bridge" className="bp-bg">
+      <div className="wrap sec">
+        <Floaters n={5} />
+        <Title>BRIDGE Magazine</Title>
+        <p className="sub">Read the latest editions of BRIDGE, or send us your own article.</p>
+        {eds && eds.length > 0 && (
+          <div className="eds">
+            {eds.map((m, i) => (
+              <Pour key={m.id} d={(i % 3) * .1} className="ed">
+                <div className="cv">{m.cover ? <img src={m.cover} alt={'Cover of ' + m.title} loading="lazy" decoding="async" /> : <span>BRIDGE</span>}</div>
+                <div className="edb">
+                  <i>{[m.vol && 'Vol. ' + m.vol, m.year].filter(Boolean).join(' · ')}</i>
+                  <h3>{m.title}</h3>
+                  {m.text && <p>{m.text}</p>}
+                  {m.pdf && <div className="acts"><a className="btn" href={m.pdf} target="_blank" rel="noopener noreferrer"><span>Read online</span></a><a className="ghost" href={m.dl}>Download PDF</a></div>}
+                </div>
+              </Pour>
+            ))}
+          </div>
+        )}
+        <SubmitArticle />
+      </div>
+    </section>
+  )
+}
+
+function MemberCheck() {
+  const [q, setQ] = useState(''), [st, setSt] = useState({ s: 'idle' })
+  if (!SB_ON) return null
+  async function go(e) {
+    e.preventDefault()
+    const roll = normRoll(q)
+    if (!ROLL_RE.test(roll)) { setSt({ s: 'err', msg: 'Enter your roll number like 081BCE117.' }); return }
+    setSt({ s: 'load' })
+    try { setSt({ s: 'done', found: await verifyMember(roll) }) }
+    catch { setSt({ s: 'err', msg: 'Could not check right now. Please try again in a moment.' }) }
   }
   return (
     <section id="member" className="member">
       <div className="wrap mc">
-        <div><h2>Are you a CESS member?</h2><p>Type your name or member ID to check the member list.</p></div>
+        <div><h2>Are you a CESS member?</h2><p>Enter your roll number (for example 081BCE117) to verify your membership.</p></div>
         <div>
-          {CONTACT_ENDPOINT && (
-            <form className="mform" onSubmit={go}>
-              <input value={q} onChange={e => setQ(e.target.value)} maxLength="60" placeholder="Your name or member ID" aria-label="Your name or member ID" />
-              <button className="btn" disabled={st.s === 'load'}><span>{st.s === 'load' ? 'Checking…' : 'Check'}</span></button>
-            </form>
-          )}
+          <form className="mform" onSubmit={go}>
+            <input value={q} onChange={e => setQ(e.target.value.toUpperCase())} maxLength="20" placeholder="Roll number, e.g. 081BCE117" aria-label="Roll number" autoCapitalize="characters" autoCorrect="off" spellCheck="false" />
+            <button className="btn" disabled={st.s === 'load'}><span>{st.s === 'load' ? 'Checking…' : 'Verify'}</span></button>
+          </form>
           {st.s === 'err' && <p className="status err" role="status">{st.msg}</p>}
           {st.s === 'done' && (st.found.length
-            ? <div className="mres">{st.found.map((m, i) => <div className="mhit" key={i}><i aria-hidden="true">✓</i><div><b>{m.name}</b><span>{[m.role, m.batch, m.status].filter(Boolean).join(' · ') || 'CESS member'}</span></div></div>)}</div>
-            : <div className="mres"><div className="mhit no"><i aria-hidden="true">!</i><div><b>No member found</b><span>Check the spelling, or contact us if you think this is a mistake.</span></div></div></div>)}
-          {MEMBERS_SHEET_URL && <a className="mlink" href={MEMBERS_SHEET_URL} target="_blank" rel="noopener noreferrer">Open the full member list (view only) ↗</a>}
+            ? <div className="mres">{st.found.map((m, i) => <div className="mhit" key={i}><i aria-hidden="true">✓</i><div><b>{m.name}</b><span>{[m.roll, m.phone].filter(Boolean).join(' · ')}</span></div></div>)}</div>
+            : <div className="mres"><div className="mhit no"><i aria-hidden="true">!</i><div><b>No member found</b><span>Check the roll number, or contact us if you think this is a mistake.</span></div></div></div>)}
         </div>
       </div>
     </section>
   )
 }
 
-export default function App() {
+function Site() {
   const [sp, setSp] = useState(0), [solid, setSolid] = useState(false), [open, setOpen] = useState(false), [active, setActive] = useState('')
   const [ripples, setRipples] = useState([])
   const heroRef = useRef(null)
-  const [gal] = useFeed('gallery')
-  const links = gal && gal.length ? ['AADHAR', 'About', 'Activities', 'Gallery', 'Team'] : LINKS
+  const [gal] = useGallery()
+  const hasGal = !!(gal && gal.length)
+  const links = ['AADHAR', 'About', 'Activities', ...(hasGal ? ['Gallery'] : []), 'Team', ...(BRIDGE_READY ? ['BRIDGE'] : [])]
   useEffect(() => {
-    document.title = 'CESS Nepal | Civil Engineering Students’ Society, Pulchowk Campus'
+    document.title = 'CESS Nepal | Civil Engineering Students Society, IOE Pulchowk Campus'
     document.documentElement.lang = 'en'
     let m = document.querySelector('meta[name="description"]')
     if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m) }
-    m.content = 'CESS Nepal is the student-led Civil Engineering Students’ Society of Pulchowk Campus. Join AADHAR 2083 on Magh 15, 16 and 17.'
+    m.content = 'CESS Nepal (CESS Pulchowk) is the student-led Civil Engineering Students Society of IOE Pulchowk Campus, Lalitpur. Workshops, exhibitions, BRIDGE magazine and AADHAR 2083 on Magh 15, 16 and 17.'
   }, [])
   useEffect(() => {
     const f = () => { const h = document.documentElement; setSp(scrollY / (h.scrollHeight - innerHeight || 1)); setSolid(scrollY > 60) }
@@ -1272,7 +1334,7 @@ export default function App() {
   useEffect(() => {
     const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && setActive(e.target.id)), { rootMargin: '-45% 0px -50% 0px' })
     document.querySelectorAll('main section[id]').forEach(s => io.observe(s)); return () => io.disconnect()
-  }, [gal && gal.length])
+  }, [hasGal])
   useEffect(() => { // cursor spotlight on cards
     const f = e => {
       const c = e.target.closest && e.target.closest('.act,.pil,.day,.ad-panel'); if (!c) return
@@ -1411,7 +1473,7 @@ export default function App() {
         </div>
       </section>
 
-      {gal && gal.length > 0 && <GallerySection items={gal} />}
+      {hasGal && <GallerySection events={gal} />}
 
       <section id="team" className="team-bg">
         <div className="wrap sec">
@@ -1435,6 +1497,8 @@ export default function App() {
           ))}
         </div>
       </section>
+
+      {BRIDGE_READY && <Bridge />}
 
       <Sponsors />
 
@@ -1462,7 +1526,7 @@ export default function App() {
           </div>
           <nav aria-label="Footer">
             <h4>Explore</h4>
-            <a href="#aadhar">AADHAR 2083</a><a href="#about">About</a><a href="#activities">Activities</a><a href="#team">Team</a><a href="#sponsors">Sponsors</a><a href="#contact">Contact</a>
+            <a href="#aadhar">AADHAR 2083</a><a href="#about">About</a><a href="#activities">Activities</a><a href="#team">Team</a>{BRIDGE_READY && <a href="#bridge">BRIDGE</a>}<a href="#sponsors">Sponsors</a><a href="#contact">Contact</a>
           </nav>
           <div>
             <h4>Contact</h4>
@@ -1476,4 +1540,9 @@ export default function App() {
       <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
     </button>
   </>)
+}
+
+export default function App() {
+  if (location.pathname.startsWith('/admin')) return <Suspense fallback={null}><Admin /></Suspense>
+  return <Site />
 }
