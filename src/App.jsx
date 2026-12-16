@@ -684,7 +684,7 @@ const SPONSORS = [
   ['Sponsor 4', img('sponsor4')], ['Sponsor 5', img('sponsor5')], ['Sponsor 6', img('sponsor6')],
   ['Sponsor 7', img('sponsor7')], ['Sponsor 8', img('sponsor8')], ['Sponsor 9', img('sponsor9')], ['Sponsor 10', img('sponsor10')],
 ]
-const STATS = [['Members', 150], ['Events held', 25], ['Partner colleges', 12]]
+const STATS = [['Members', 1000], ['Events held', 30], ['Partner colleges', 25]]
 const TOPICS = ['Structures', 'Geotechnical', 'Hydraulics', 'Transportation', 'Surveying', 'Construction', 'Environmental', 'Disaster resilience']
 
 /* ---------- hooks / small helpers ---------- */
