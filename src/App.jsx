@@ -566,7 +566,7 @@ html{scroll-behavior:auto}
 // ===== PASTE YOUR LINKS BETWEEN THE QUOTES =====
 // Leave a link empty ('') and its icon is hidden automatically.
 const SOCIAL = {
-  email: 'cess@example.com',            // <- your email
+  email: 'cess@pcampus.edu.np',            // <- your email
   facebook: 'https://www.facebook.com/cessnepalofficial',                          // <- paste Facebook page link, e.g. https://www.facebook.com/yourpage
   instagram: 'https://www.instagram.com/cess_nepal/',                         // <- paste Instagram link
   linkedin: '',                          // <- paste LinkedIn link
