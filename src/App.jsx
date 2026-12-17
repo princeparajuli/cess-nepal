@@ -566,7 +566,7 @@ html{scroll-behavior:auto}
 // ===== PASTE YOUR LINKS BETWEEN THE QUOTES =====
 // Leave a link empty ('') and its icon is hidden automatically.
 const SOCIAL = {
-  email: 'cess@pcampus.edu.np',            // <- your email
+  email: 'cess@example.com',            // <- your email
   facebook: 'https://www.facebook.com/cessnepalofficial',                          // <- paste Facebook page link, e.g. https://www.facebook.com/yourpage
   instagram: 'https://www.instagram.com/cess_nepal/',                         // <- paste Instagram link
   linkedin: '',                          // <- paste LinkedIn link
@@ -684,7 +684,7 @@ const SPONSORS = [
   ['Sponsor 4', img('sponsor4')], ['Sponsor 5', img('sponsor5')], ['Sponsor 6', img('sponsor6')],
   ['Sponsor 7', img('sponsor7')], ['Sponsor 8', img('sponsor8')], ['Sponsor 9', img('sponsor9')], ['Sponsor 10', img('sponsor10')],
 ]
-const STATS = [['Members', 1000], ['Events held', 30], ['Partner colleges', 25]]
+const STATS = [['Members', 150], ['Events held', 25], ['Partner colleges', 12]]
 const TOPICS = ['Structures', 'Geotechnical', 'Hydraulics', 'Transportation', 'Surveying', 'Construction', 'Environmental', 'Disaster resilience']
 
 /* ---------- hooks / small helpers ---------- */
@@ -1203,8 +1203,15 @@ function GallerySection({ events }) {
       </div>
       {cur && (
         <div className="lb" role="dialog" aria-modal="true" aria-label={open.e.title} onClick={() => setOpen(null)}>
-          <img src={cur.img} alt={cur.cap || open.e.title} onClick={e => e.stopPropagation()} />
-          <p onClick={e => e.stopPropagation()}><strong>{open.e.title}</strong>{open.e.date ? ' · ' + fmtDate(open.e.date) : ''}{cur.cap ? ' — ' + cur.cap : ''}{open.e.text && <small>{open.e.text}</small>}</p>
+          <figure className="lbf" onClick={e => e.stopPropagation()}>
+            <img src={cur.img} alt={cur.cap || open.e.title} />
+            <figcaption>
+              <span className="lbm">{open.e.cat}{open.e.date ? ' · ' + fmtDate(open.e.date) : ''}{n > 1 ? ` · ${open.i + 1} / ${n}` : ''}</span>
+              <strong>{open.e.title}</strong>
+              {cur.cap && <span className="lbc">{cur.cap}</span>}
+              {open.e.text && <span className="lbd">{open.e.text}</span>}
+            </figcaption>
+          </figure>
           <button type="button" className="x" aria-label="Close" onClick={() => setOpen(null)}>×</button>
           {n > 1 && <>
             <button type="button" className="pv" aria-label="Previous photo" onClick={step(-1)}>‹</button>

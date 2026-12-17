@@ -19,16 +19,37 @@
 .artf .sub2{color:#a9bbd0;margin-top:-.4rem}.two2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 @media(max-width:640px){.two2{grid-template-columns:1fr}}
 
-/* ===== sponsor tiles: logo always fits its box, text always wraps (no overlap) ===== */
-.sponsors .sp-row{align-items:flex-start}
-.sponsors .spc{width:200px;min-width:0}
-.sponsors .spc .lg{position:relative;overflow:hidden;display:block;height:96px;padding:0}
-.sponsors .spc .lg img{position:absolute;left:1rem;top:.9rem;width:calc(100% - 2rem);height:calc(100% - 1.8rem);max-width:none;max-height:none;object-fit:contain}
-.sponsors .spc .lg .lgfb{position:absolute;inset:.5rem;display:grid;place-items:center;overflow:hidden;overflow-wrap:anywhere}
-.sponsors .spc b,.sponsors .spc .scat,.sponsors .spc small{display:block;max-width:100%;text-align:left;overflow-wrap:anywhere;word-break:normal;hyphens:auto}
-.sponsors .spc b{margin-top:.7rem;line-height:1.25}
-.sponsors .spc .scat{margin-top:.25rem;line-height:1.3}
-.sponsors .spc small{margin-top:.25rem;line-height:1.45;display:block;-webkit-line-clamp:unset;overflow:visible}
-/* gallery + magazine text never spills out of its card */
-.evi b,.evi i,.evi small,.edb h3,.edb p{overflow-wrap:anywhere}
-.evi b{line-height:1.25}
+/* ===== SPONSORS: every tile = same width, same logo box (logo always contained), centred text that wraps ===== */
+.sponsors .sp-row{align-items:stretch}
+.sponsors .sp-static{align-items:stretch}
+.sponsors .spc{width:200px;min-width:0;align-items:stretch;text-align:center}
+.sponsors .spc .lg{position:relative;overflow:hidden;display:block;flex:0 0 auto;height:100px;padding:0}
+.sponsors .spc .lg img{position:absolute;left:1rem;top:1rem;width:calc(100% - 2rem);height:calc(100% - 2rem);max-width:none;max-height:none;object-fit:contain}
+.sponsors .spc .lg .lgfb{position:absolute;inset:.6rem;display:grid;place-items:center;overflow:hidden;overflow-wrap:anywhere;text-align:center}
+.sponsors .spc b,.sponsors .spc .scat,.sponsors .spc small{display:block;width:100%;text-align:center;overflow-wrap:anywhere;word-break:normal;hyphens:auto}
+.sponsors .spc b{margin-top:.75rem;font-size:1rem;line-height:1.3}
+.sponsors .spc .scat{margin-top:.3rem;font-size:.72rem;line-height:1.35}
+.sponsors .spc small{margin-top:.3rem;font-size:.84rem;line-height:1.5;-webkit-line-clamp:unset;overflow:visible}
+@media(max-width:760px){.sponsors .spc{width:168px}.sponsors .spc .lg{height:88px}}
+
+/* ===== GALLERY EVENT CARDS: photo on top (same 4:3 crop on every card), text underneath, equal-height cards ===== */
+.evg{align-items:stretch}
+.evc{display:flex;flex-direction:column;align-items:stretch;aspect-ratio:auto;height:100%;text-align:left;font:inherit;color:inherit}
+.evc img{flex:0 0 auto;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.evc .evi{position:static;inset:auto;flex:1 1 auto;display:flex;flex-direction:column;gap:.3rem;padding:.9rem 1rem 1.05rem;background:none;text-align:left}
+.evc .evi i{font-size:.72rem;line-height:1.35;letter-spacing:.07em}
+.evc .evi b{font:800 1.05rem/1.3 Archivo,sans-serif;color:#fff}
+.evc .evi small{margin-top:auto;padding-top:.2rem;font-size:.84rem;line-height:1.4}
+.evc .evi i,.evc .evi b,.evc .evi small{display:block;overflow-wrap:anywhere}
+.edb h3,.edb p{overflow-wrap:anywhere}
+
+/* ===== gallery lightbox: photo on top, clean caption panel underneath ===== */
+.lb{display:flex;align-items:center;justify-content:center;padding:3.5rem 1rem 1.2rem}
+.lb .lbf{margin:0;width:100%;max-width:min(94vw,1100px);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:.9rem;min-height:0}
+.lb .lbf img{max-width:100%;max-height:60vh;width:auto;height:auto;object-fit:contain;flex:0 1 auto;min-height:0}
+.lb figcaption{width:100%;max-width:780px;max-height:26vh;overflow:auto;display:grid;gap:.3rem;text-align:left;padding:.9rem 1.1rem;background:rgba(10,35,71,.88);border:1px solid rgba(156,195,240,.24);border-left:4px solid #ffc21a;overflow-wrap:anywhere}
+.lb .lbm{font-size:.76rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#ffc21a}
+.lb figcaption strong{font:800 1.2rem/1.25 Archivo,sans-serif;color:#fff}
+.lb .lbc{color:#fff;font-weight:600;line-height:1.4}
+.lb .lbd{color:#a9bbd0;font-size:.93rem;line-height:1.6;white-space:pre-line}
+@media(max-width:640px){.lb{padding-top:3.4rem}.lb .lbf img{max-height:48vh}.lb figcaption{max-height:30vh;padding:.75rem .9rem}.lb .lbf figcaption strong{font-size:1.05rem}}
