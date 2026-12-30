@@ -43,7 +43,7 @@ transform:translate3d(0,calc(var(--scroll-y,0px)*-0.06),0);will-change:transform
 /* nav */
 .nav{position:fixed;inset:6px 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:.9rem clamp(1rem,4vw,3rem);color:#fff;transition:background .35s var(--ease),padding .35s var(--ease),box-shadow .35s}
 .nav.solid{background:rgba(6,20,42,.92);backdrop-filter:blur(12px);padding-block:.55rem;border-bottom:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.4)}
-.brand{display:flex;align-items:center;gap:.55rem;font:800 1.35rem var(--head);text-decoration:none;letter-spacing:0}
+.brand{display:flex;align-items:center;gap:.65rem;font:800 1.35rem var(--head);text-decoration:none;letter-spacing:0}
 .brand .logo{transition:transform .5s var(--ease)}.brand:hover .logo{transform:rotate(-8deg) scale(1.08)}
 .brand svg{width:30px;height:30px;stroke:var(--hv);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .brand span{color:var(--hv)}
@@ -334,7 +334,7 @@ transition:transform .28s var(--ease),border-color .3s,box-shadow .3s;transform-
 .grp:nth-of-type(3) .gt{color:var(--teal)}.grp:nth-of-type(4) .gt{color:var(--violet)}.grp:nth-of-type(5) .gt{color:var(--coral)}
 
 /* logo */
-.logo{width:50px;height:50px;object-fit:contain;background:#fff;padding:3px;border-radius:8px;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.logo{width:52px;height:52px;object-fit:contain;background:#fff;padding:4px;border-radius:8px;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 
 /* sponsors */
 .sponsors{padding-block:3.5rem 3rem;background:linear-gradient(90deg,rgba(53,209,192,.1),rgba(139,147,255,.12),rgba(255,194,26,.08));border-block:1px solid var(--line);overflow:hidden}
@@ -395,7 +395,7 @@ address a{color:var(--hv);font-weight:600}
 .form .btn{justify-self:start}
 .status{min-height:1.5rem;font-weight:600}.status.ok{color:#7ee2a8}.status.err{color:#ff9b8f}
 
-/* footer skyline */
+/* ===== clean, aligned footer ===== */
 footer{position:relative;background:linear-gradient(transparent,var(--ink) 40%);overflow:hidden;padding-top:2rem}
 .sky{display:block;width:100%;height:clamp(170px,20vw,260px);overflow:visible}
 .sky .b{fill:#0b2a52;stroke:var(--sky);stroke-width:1.2;stroke-opacity:.55}
@@ -412,16 +412,116 @@ footer{position:relative;background:linear-gradient(transparent,var(--ink) 40%);
 @keyframes sklload{0%,10%,90%,100%{transform:translateY(-34px)}50%{transform:translateY(0)}}
 @keyframes skdrive{from{transform:translateX(-250px)}to{transform:translateX(1500px)}}
 .foot{background:var(--ink);border-top:3px solid var(--hv);position:relative}
-.fgrid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:2.5rem;padding-block:2.6rem 1.6rem}
-.fgrid h4{font:700 .8rem var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--hv);margin-bottom:.8rem}
-.fgrid p,.fgrid address{color:var(--steel);font-size:.95rem;line-height:1.7}
-.fgrid .brand{margin-bottom:.9rem;width:fit-content}
-.fgrid .logo{width:64px;height:64px}
-.fgrid nav a{display:block;color:var(--steel);text-decoration:none;padding:.2rem 0;transition:color .2s,transform .2s}
-.fgrid nav a:hover{color:var(--hv);transform:translateX(4px)}
-footer .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding-block:1.2rem;border-top:1px solid var(--line);color:var(--steel);font-size:.9rem}
-footer .row a{margin-left:1.2rem;text-decoration:none}footer .row a:hover{color:var(--hv);text-decoration:underline}
+.foot .fgrid{display:grid;grid-template-columns:1.5fr 1fr 1.1fr;gap:3rem;align-items:start;padding-block:3rem 2.2rem}
+.foot .fgrid h4{font:700 .82rem var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--hv);margin:0 0 .9rem;line-height:1.4}
+.foot .fbrand{display:flex;flex-direction:column;align-items:flex-start}
+.foot .fbrand .brand{margin-bottom:.85rem;gap:.75rem;font-size:1.45rem;line-height:1.1}
+.foot .fbrand .logo{width:50px;height:50px}
+.foot .fbrand p{color:var(--steel);font-size:.95rem;line-height:1.7;max-width:34ch}
+.foot .fbrand .soc{margin-top:1.2rem}
+.foot .fgrid nav{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:.4rem!important}
+.foot .fgrid nav a{display:block;color:var(--steel);text-decoration:none;padding:.15rem 0;transition:color .2s,transform .2s}
+.foot .fgrid nav a:hover{color:var(--hv);transform:translateX(4px)}
+.foot .fgrid address{color:var(--steel);font-size:.95rem;line-height:1.8}
+.dev-btn{
+  margin-top:1.1rem;display:inline-flex;align-items:center;gap:.5rem;
+  font:700 .82rem var(--head);letter-spacing:.05em;text-transform:uppercase;
+  color:#fff;background:linear-gradient(120deg,rgba(53,209,192,.2),rgba(139,147,255,.25));
+  border:1.5px solid rgba(53,209,192,.65);padding:.55rem 1.05rem;cursor:pointer;
+  box-shadow:0 4px 16px rgba(53,209,192,.18);
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s,background .25s
+}
+.dev-btn i{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+.dev-btn:hover{border-color:var(--hv);background:linear-gradient(120deg,rgba(53,209,192,.35),rgba(139,147,255,.38));transform:translateY(-2px);box-shadow:0 8px 24px rgba(53,209,192,.32)}
+footer .row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding-block:1.35rem;border-top:1px solid var(--line);color:var(--steel);font-size:.9rem;padding-right:3.5rem}
+footer .row a{text-decoration:none;color:var(--steel);transition:color .2s}
+footer .row a:hover{color:var(--hv)}
 .word{font:800 clamp(5rem,20vw,16rem)/.85 var(--head);color:transparent;-webkit-text-stroke:2px rgba(156,195,240,.22);user-select:none;text-align:center;margin-bottom:.5rem}
+
+/* ===== Holographic / Aurora 3D Developer Modal ===== */
+@keyframes devSpin{to{transform:rotate(360deg)}}
+@keyframes devFloat{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(18px,-22px,0) scale(1.08)}}
+@keyframes devPop{from{opacity:0;transform:perspective(1000px) rotateX(12deg) scale(.9) translateY(24px)}to{opacity:1;transform:perspective(1000px) rotateX(0deg) scale(1) translateY(0)}}
+.dev-modal{
+  position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:1.25rem;
+  background:radial-gradient(circle at 25% 20%,rgba(53,209,192,.22),transparent 45%),
+             radial-gradient(circle at 80% 80%,rgba(139,147,255,.26),transparent 48%),
+             rgba(3,9,20,.86);
+  backdrop-filter:blur(14px);overflow:auto
+}
+.dev-orb{position:fixed;border-radius:50%;filter:blur(65px);pointer-events:none;opacity:.55;animation:devFloat 9s ease-in-out infinite}
+.dev-orb.a{width:280px;height:280px;background:#35d1c0;top:12%;left:15%}
+.dev-orb.b{width:320px;height:320px;background:#8b93ff;bottom:10%;right:14%;animation-delay:-4.5s}
+.dev-shell{
+  --drx:0deg;--dry:0deg;
+  position:relative;width:100%;max-width:440px;padding:3px;border-radius:18px;overflow:hidden;
+  transform:perspective(1100px) rotateX(var(--drx)) rotateY(var(--dry));
+  transition:transform .22s ease-out;
+  box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 50px rgba(53,209,192,.28);
+  animation:devPop .42s var(--ease)
+}
+.dev-shell::before{
+  content:"";position:absolute;inset:-60%;
+  background:conic-gradient(from 0deg,#35d1c0,#8b93ff,#ff7a59,#ffc21a,#35d1c0);
+  animation:devSpin 6s linear infinite
+}
+.dev-box{
+  position:relative;z-index:1;border-radius:15px;padding:1.6rem 1.5rem 1.7rem;
+  background:linear-gradient(155deg,#0c1633 0%,#14113a 52%,#092238 100%);
+  text-align:center;color:#fff
+}
+.dev-close{
+  position:absolute;top:.9rem;right:.9rem;width:36px;height:36px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;
+  font:700 1.2rem/1 var(--head);cursor:pointer;display:grid;place-items:center;
+  transition:background .2s,transform .2s,border-color .2s
+}
+.dev-close:hover{background:var(--coral);border-color:var(--coral);color:var(--ink);transform:rotate(90deg)}
+.dev-tag{
+  display:inline-flex;align-items:center;gap:.4rem;font:700 .72rem var(--head);
+  letter-spacing:.12em;text-transform:uppercase;color:#35d1c0;
+  background:rgba(53,209,192,.12);border:1px solid rgba(53,209,192,.35);
+  padding:.28rem .75rem;border-radius:999px;margin-bottom:1.1rem
+}
+.dev-photo-frame{
+  width:100%;max-width:290px;margin:0 auto 1.2rem;padding:6px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(53,209,192,.45),rgba(139,147,255,.45),rgba(255,194,26,.45));
+  box-shadow:0 16px 36px rgba(0,0,0,.5)
+}
+.dev-photo-frame img{
+  display:block;width:100%;height:auto;max-height:340px;object-fit:contain;
+  border-radius:10px;background:#060d20
+}
+.dev-photo-empty{
+  aspect-ratio:4/5;border-radius:10px;background:rgba(6,13,32,.85);
+  display:grid;place-content:center;gap:.5rem;padding:1.5rem;color:var(--steel)
+}
+.dev-photo-empty svg{width:54px;height:54px;margin:0 auto;stroke:#35d1c0;fill:none;stroke-width:1.6}
+.dev-box h3{
+  font:800 1.65rem/1.15 var(--head);margin-bottom:.25rem;
+  background:linear-gradient(90deg,#fff,#9cc3f0,#35d1c0);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent
+}
+.dev-role{color:#c5d4ea;font-size:.92rem;margin-bottom:1.15rem}
+.dev-links{display:grid;gap:.65rem}
+.dev-fb-cta{
+  display:flex;align-items:center;justify-content:center;gap:.6rem;
+  padding:.82rem 1.2rem;border-radius:10px;font:700 .98rem var(--head);
+  color:#fff;text-decoration:none;
+  background:linear-gradient(90deg,#1877f2,#6c5ce7,#35d1c0);background-size:200% 100%;
+  animation:shimmer 4s ease-in-out infinite;
+  box-shadow:0 10px 26px rgba(24,119,242,.4);
+  transition:transform .25s var(--ease),box-shadow .25s
+}
+.dev-fb-cta:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(53,209,192,.45)}
+.dev-fb-cta svg{width:20px;height:20px;fill:currentColor}
+.dev-phone-pill{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.6rem 1rem;border-radius:10px;font:600 .92rem var(--body);
+  color:#dbe7f6;text-decoration:none;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.16);transition:border-color .2s,color .2s
+}
+.dev-phone-pill:hover{border-color:#ffc21a;color:#ffc21a}
 
 /* back to top */
 .top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:55;width:50px;height:50px;background:var(--hv);border:0;cursor:pointer;display:grid;place-items:center;opacity:0;pointer-events:none;transform:translateY(20px);transition:.35s var(--ease);box-shadow:4px 4px 0 rgba(0,0,0,.4);animation:btnp 3.5s ease-in-out infinite}
@@ -475,6 +575,7 @@ footer .row a{margin-left:1.2rem;text-decoration:none}footer .row a:hover{color:
 .lead{font-size:1rem;margin:.85rem 0 1.2rem}
 .scene{position:relative;right:auto;width:100%;height:auto;aspect-ratio:1200/500;margin-top:1.5rem;overflow:hidden;display:block;transform:translate3d(calc(var(--px)*-8px),0,0)}
 .mc{grid-template-columns:1fr;gap:1.2rem}
+.foot .fgrid{gap:2rem}
 }
 @media(max-width:760px){
 .backdrop{animation:none}
@@ -489,7 +590,7 @@ footer .row a{margin-left:1.2rem;text-decoration:none}footer .row a:hover{color:
 .stats{grid-template-columns:1fr;gap:1.5rem}
 .gal{grid-template-columns:1fr}
 .ad-days{grid-template-columns:1fr}
-.fgrid{grid-template-columns:1fr;gap:1.8rem}
+.foot .fgrid{grid-template-columns:1fr;gap:2rem}
 .dts{display:none}
 .ab-more{grid-template-columns:1fr;gap:2rem}
 .hero{padding-top:5.4rem}
@@ -562,6 +663,16 @@ const img = name => {
   return k ? IMGS[k] : ''
 }
 const LOGO = img('logo') || img('favicon')
+
+// ===== DEVELOPER INFO: searches src/ for developer.* OR falls back to /developer.jpeg in public/ =====
+const DEVELOPER = {
+  name: 'Prince Parajuli',
+  role: 'Web Developer · Civil Engineering, IOE Pulchowk Campus',
+  phone: '9869935123',
+  facebook: 'https://www.facebook.com/prince.parajuli.180',
+  photo: img('developer') || '/developer.jpeg',
+}
+
 const PHOTOS = [
   [img('about_us.jpg'), 'CESS team members together in a classroom'],
   [img('aboutus2.jpg'), 'CESS team members wearing traditional scarves'],
@@ -742,6 +853,80 @@ function Brand() {
         : <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 24h28M6 24V12M26 24V12M6 12Q16 22 26 12M11 24v-9M16 24v-6M21 24v-9M4 12h4M24 12h4" /></svg>}
       <div>CESS <span>Nepal</span></div>
     </a>
+  )
+}
+
+/* ---------- Developer Modal (distinct iridescent aurora theme) ---------- */
+function DeveloperModal({ onClose }) {
+  const shellRef = useRef(null)
+  const [imgErr, setImgErr] = useState(false)
+
+  useEffect(() => {
+    const onKey = e => e.key === 'Escape' && onClose()
+    addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+
+  const tilt = (clientX, clientY) => {
+    const el = shellRef.current; if (!el) return
+    const r = el.getBoundingClientRect()
+    const nx = (clientX - r.left) / r.width - 0.5
+    const ny = (clientY - r.top) / r.height - 0.5
+    el.style.setProperty('--drx', (-ny * 10).toFixed(2) + 'deg')
+    el.style.setProperty('--dry', (nx * 12).toFixed(2) + 'deg')
+  }
+  const resetTilt = () => {
+    const el = shellRef.current; if (!el) return
+    el.style.setProperty('--drx', '0deg')
+    el.style.setProperty('--dry', '0deg')
+  }
+
+  return (
+    <div className="dev-modal" role="dialog" aria-modal="true" aria-label="Developer Profile" onClick={onClose}>
+      <div className="dev-orb a" aria-hidden="true" />
+      <div className="dev-orb b" aria-hidden="true" />
+      <div
+        className="dev-shell"
+        ref={shellRef}
+        onClick={e => e.stopPropagation()}
+        onPointerMove={e => tilt(e.clientX, e.clientY)}
+        onPointerLeave={resetTilt}
+      >
+        <div className="dev-box">
+          <button type="button" className="dev-close" aria-label="Close developer profile" onClick={onClose}>×</button>
+          <span className="dev-tag">Website Developer</span>
+
+          <div className="dev-photo-frame">
+            {DEVELOPER.photo && !imgErr ? (
+              <img src={DEVELOPER.photo} alt={DEVELOPER.name} onError={() => setImgErr(true)} />
+            ) : (
+              <div className="dev-photo-empty">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" /></svg>
+                <b style={{ color: '#fff', fontSize: '.95rem' }}>Your Photo Here</b>
+                <small>Save your photo as developer.jpeg inside src/</small>
+              </div>
+            )}
+          </div>
+
+          <h3>{DEVELOPER.name}</h3>
+          <p className="dev-role">{DEVELOPER.role}</p>
+
+          <div className="dev-links">
+            <a className="dev-fb-cta" href={DEVELOPER.facebook} target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v6h4v-6h3l1-4h-4V8z" /></svg>
+              <span>Connect on Facebook ↗</span>
+            </a>
+            <a className="dev-phone-pill" href={'tel:+977' + DEVELOPER.phone}>
+              <span>📞 +977 {DEVELOPER.phone}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -1281,6 +1466,7 @@ function MemberCheck() {
 function Site() {
   const [sp, setSp] = useState(0), [solid, setSolid] = useState(false), [open, setOpen] = useState(false), [active, setActive] = useState('')
   const [showAllTeam, setShowAllTeam] = useState(false)
+  const [showDev, setShowDev] = useState(false)
   const [ripples, setRipples] = useState([])
   const heroRef = useRef(null)
   const lastTiltEl = useRef(null)
@@ -1600,16 +1786,36 @@ function Site() {
           </div>
           <nav aria-label="Footer">
             <h4>Explore</h4>
-            <a href="#aadhar">AADHAR 2083</a><a href="#about">About</a><a href="#activities">Activities</a><a href="#team">Team</a>{BRIDGE_READY && <a href="#bridge">BRIDGE</a>}<a href="#sponsors">Sponsors</a><a href="#contact">Contact</a>
+            <a href="#aadhar">AADHAR 2083</a>
+            <a href="#about">About</a>
+            <a href="#activities">Activities</a>
+            <a href="#team">Team</a>
+            {BRIDGE_READY && <a href="#bridge">BRIDGE</a>}
+            <a href="#sponsors">Sponsors</a>
+            <a href="#contact">Contact</a>
           </nav>
           <div>
             <h4>Contact</h4>
-            <address>Pulchowk Campus<br />Lalitpur, Nepal<br /><a href={'mailto:' + SOCIAL.email}>{SOCIAL.email}</a></address>
+            <address>
+              Pulchowk Campus<br />
+              Lalitpur, Nepal<br />
+              <a href={'mailto:' + SOCIAL.email}>{SOCIAL.email}</a>
+            </address>
+            <button type="button" className="dev-btn" onClick={() => setShowDev(true)}>
+              <i aria-hidden="true" />
+              <span>Contact Developer</span>
+            </button>
           </div>
         </div>
-        <div className="wrap"><div className="row"><span>© {new Date().getFullYear()} CESS Nepal. All rights reserved.</span><a href="#top">Back to top ↑</a></div></div>
+        <div className="wrap">
+          <div className="row">
+            <span>© {new Date().getFullYear()} CESS Nepal. All rights reserved.</span>
+            <a href="#top">Back to top ↑</a>
+          </div>
+        </div>
       </div>
     </footer>
+    {showDev && <DeveloperModal onClose={() => setShowDev(false)} />}
     <button className={'top' + (solid ? ' show' : '')} aria-label="Back to top" onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}>
       <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
     </button>
